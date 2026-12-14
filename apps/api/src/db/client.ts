@@ -1,4 +1,3 @@
-import { PGlite } from '@electric-sql/pglite';
 import pg from 'pg';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -97,6 +96,7 @@ export async function createDbClient(options?: {
     };
   }
 
+  const { PGlite } = await import('@electric-sql/pglite');
   const pgliteLocation = options?.pglitePath ?? env.localPgDataDir;
   if (pgliteLocation !== 'memory://') {
     fs.mkdirSync(path.dirname(pgliteLocation), { recursive: true });

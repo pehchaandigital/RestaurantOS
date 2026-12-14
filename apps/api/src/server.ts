@@ -1,10 +1,11 @@
 import { createApp } from './app.js';
-import { env } from './config/env.js';
+import { env, validateProdSecrets } from './config/env.js';
 import { createDbClient } from './db/client.js';
 import { runMigrations } from './db/migrate.js';
 import { seedDatabase } from './db/seed.js';
 
 async function start() {
+  validateProdSecrets();
   const db = await createDbClient();
   const applied = await runMigrations(db);
   if (applied.length > 0) {

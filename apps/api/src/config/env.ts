@@ -2,8 +2,13 @@ import dotenv from 'dotenv';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(__dirname, '../../../..');
+const currentDir =
+  typeof import.meta !== 'undefined' && import.meta.url
+    ? path.dirname(fileURLToPath(import.meta.url))
+    : typeof __dirname !== 'undefined'
+    ? __dirname
+    : process.cwd();
+const repoRoot = path.resolve(currentDir, '../../../..');
 
 dotenv.config({ path: path.join(repoRoot, '.env') });
 dotenv.config();
@@ -46,6 +51,8 @@ export const env = {
   repoRoot,
 };
 
-if (env.isProd && !env.jwtSecret && !env.supabaseJwtSecret) {
-  throw new Error('Production requires JWT_SECRET or SUPABASE_JWT_SECRET to be configured');
+export function validateProdSecrets(): void {
+  if (env.isProd && !env.jwtSecret && !env.supabaseJwtSecret) {
+    throw new Error('Production requires JWT_SECRET or SUPABASE_JWT_SECRET to be configured');
+  }
 }

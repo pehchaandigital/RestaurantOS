@@ -1,19 +1,33 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { env } from '../config/env.js';
 import type { DbClient } from './client.js';
 
 function resolveMigrationsDir(): string {
+  const currentDir =
+    typeof import.meta !== 'undefined' && import.meta.url
+      ? path.dirname(fileURLToPath(import.meta.url))
+      : typeof __dirname !== 'undefined'
+      ? __dirname
+      : process.cwd();
+
   const fallback = path.join(env.repoRoot, 'supabase', 'migrations');
   const candidates = [
     fallback,
+    path.resolve(currentDir, '../supabase/migrations'),
+    path.resolve(currentDir, '../../supabase/migrations'),
+    path.resolve(currentDir, '../../../supabase/migrations'),
     path.resolve(process.cwd(), 'supabase', 'migrations'),
+    path.resolve(process.cwd(), 'apps', 'api', 'supabase', 'migrations'),
     path.resolve(process.cwd(), '../../supabase/migrations'),
   ];
   for (const dir of candidates) {
     if (fs.existsSync(dir)) return dir;
   }
-  return fallback;
+  throw new Error(
+    `Could not locate supabase/migrations directory. Checked: ${candidates.join(', ')}`
+  );
 }
 
 export async function runMigrations(db: DbClient): Promise<string[]> {
