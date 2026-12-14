@@ -65,7 +65,7 @@ export function createApp(db: DbClient): express.Express {
   }
   app.use('/uploads', express.static(env.uploadDir));
 
-  app.get('/', (_req, res) => {
+  app.get(['/', '/api'], (_req, res) => {
     res.json({
       status: 'ok',
       service: 'pehchaan-restaurant-os-api',

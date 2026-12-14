@@ -23,6 +23,16 @@ async function getApp(): Promise<express.Express> {
 
 export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
   try {
+    const rawUrl = req.url || '/';
+    const parsed = new URL(rawUrl, 'http://localhost');
+    const rewrittenPath = parsed.searchParams.get('__path');
+    if (rewrittenPath !== null) {
+      parsed.searchParams.delete('__path');
+      const cleanPath = rewrittenPath.startsWith('/') ? rewrittenPath : `/${rewrittenPath}`;
+      const qs = parsed.searchParams.toString();
+      req.url = qs ? `${cleanPath}?${qs}` : cleanPath;
+    }
+
     if (!appPromise) {
       appPromise = getApp().catch((err) => {
         appPromise = null;
