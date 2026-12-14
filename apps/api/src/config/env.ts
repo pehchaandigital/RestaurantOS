@@ -1,0 +1,51 @@
+import dotenv from 'dotenv';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(__dirname, '../../../..');
+
+dotenv.config({ path: path.join(repoRoot, '.env') });
+dotenv.config();
+
+const isProd = process.env.NODE_ENV === 'production';
+const isVercel = Boolean(process.env.VERCEL);
+
+export const env = {
+  nodeEnv: process.env.NODE_ENV ?? 'development',
+  isProd,
+  isVercel,
+  port: Number(process.env.PORT ?? 4000),
+  corsOrigins: (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
+    .split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
+  publicAppUrl: (process.env.PUBLIC_APP_URL ?? 'http://localhost:5173').replace(/\/+$/, ''),
+  databaseUrl: process.env.DATABASE_URL ?? '',
+  localPgDataDir: process.env.LOCAL_PGDATA_DIR
+    ? path.resolve(repoRoot, process.env.LOCAL_PGDATA_DIR)
+    : isVercel
+    ? '/tmp/pehchaan-pgdata'
+    : path.join(repoRoot, '.data', 'pgdata'),
+  jwtSecret:
+    process.env.JWT_SECRET ??
+    (isProd ? '' : 'dev-only-change-in-production-pehchaan-secret-key-min-32-chars'),
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
+  supabaseUrl: process.env.SUPABASE_URL ?? '',
+  supabaseAnonKey: process.env.SUPABASE_ANON_KEY ?? '',
+  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? '',
+  supabaseJwtSecret: process.env.SUPABASE_JWT_SECRET ?? '',
+  supabaseStorageBucket: process.env.SUPABASE_STORAGE_BUCKET ?? 'restaurant-assets',
+  storageDriver: (process.env.STORAGE_DRIVER ?? 'local') as 'local' | 'supabase',
+  uploadDir: process.env.UPLOAD_DIR
+    ? path.resolve(repoRoot, process.env.UPLOAD_DIR)
+    : isVercel
+    ? '/tmp/pehchaan-uploads'
+    : path.join(repoRoot, 'uploads'),
+  maxUploadMb: Number(process.env.MAX_UPLOAD_MB ?? 5),
+  repoRoot,
+};
+
+if (env.isProd && !env.jwtSecret && !env.supabaseJwtSecret) {
+  throw new Error('Production requires JWT_SECRET or SUPABASE_JWT_SECRET to be configured');
+}
