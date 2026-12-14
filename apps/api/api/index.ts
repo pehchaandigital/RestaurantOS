@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type express from 'express';
-import { createApp } from '../dist/app.js';
-import { createDbClient } from '../dist/db/client.js';
-import { runMigrations } from '../dist/db/migrate.js';
-import { seedDatabase } from '../dist/db/seed.js';
+import { createApp } from '../src/app.js';
+import { createDbClient } from '../src/db/client.js';
+import { runMigrations } from '../src/db/migrate.js';
+import { seedDatabase } from '../src/db/seed.js';
 
 let appPromise: Promise<express.Express> | null = null;
 
