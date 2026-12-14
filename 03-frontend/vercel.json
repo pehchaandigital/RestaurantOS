@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "buildCommand": "cd ../.. && npm run build --workspace=packages/shared && npm run build --workspace=apps/web",
+  "buildCommand": "cd .. && npm run build --workspace=packages/shared && npm run build --workspace=03-frontend",
   "outputDirectory": "dist",
   "rewrites": [
     {

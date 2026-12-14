@@ -1,6 +1,23 @@
 import dotenv from 'dotenv';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+function findRepoRoot(startDir: string): string {
+  let cursor = startDir;
+  for (let i = 0; i < 6; i += 1) {
+    if (
+      fs.existsSync(path.join(cursor, '01-backend-database')) ||
+      fs.existsSync(path.join(cursor, 'packages', 'shared'))
+    ) {
+      return cursor;
+    }
+    const parent = path.dirname(cursor);
+    if (parent === cursor) break;
+    cursor = parent;
+  }
+  return path.resolve(startDir, '../../..');
+}
 
 const currentDir =
   typeof import.meta !== 'undefined' && import.meta.url
@@ -8,7 +25,7 @@ const currentDir =
     : typeof __dirname !== 'undefined'
     ? __dirname
     : process.cwd();
-const repoRoot = path.resolve(currentDir, '../../../..');
+const repoRoot = findRepoRoot(currentDir);
 
 dotenv.config({ path: path.join(repoRoot, '.env') });
 dotenv.config();

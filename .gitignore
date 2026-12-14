@@ -10,4 +10,4 @@ coverage/
 .DS_Store
 *.log
 *.tsbuildinfo
-apps/api/supabase/
+02-api/migrations/

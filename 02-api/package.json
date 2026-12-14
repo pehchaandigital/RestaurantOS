@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
-    "vercel-build": "cd ../.. && npm run build --workspace=packages/shared && npm run build --workspace=apps/api && rm -rf apps/api/supabase && mkdir -p apps/api/supabase && cp -R supabase/migrations apps/api/supabase/migrations",
+    "vercel-build": "cd .. && npm run build --workspace=packages/shared && npm run build --workspace=02-api && rm -rf 02-api/migrations && cp -R 01-backend-database/migrations 02-api/migrations",
     "start": "node dist/server.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "db:migrate": "tsx src/db/runMigrate.ts",

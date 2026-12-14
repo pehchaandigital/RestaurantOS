@@ -12,21 +12,21 @@ function resolveMigrationsDir(): string {
       ? __dirname
       : process.cwd();
 
-  const fallback = path.join(env.repoRoot, 'supabase', 'migrations');
+  const fallback = path.join(env.repoRoot, '01-backend-database', 'migrations');
   const candidates = [
     fallback,
-    path.resolve(currentDir, '../supabase/migrations'),
-    path.resolve(currentDir, '../../supabase/migrations'),
-    path.resolve(currentDir, '../../../supabase/migrations'),
-    path.resolve(process.cwd(), 'supabase', 'migrations'),
-    path.resolve(process.cwd(), 'apps', 'api', 'supabase', 'migrations'),
-    path.resolve(process.cwd(), '../../supabase/migrations'),
+    path.resolve(currentDir, '../migrations'),
+    path.resolve(currentDir, '../../migrations'),
+    path.resolve(process.cwd(), 'migrations'),
+    path.resolve(process.cwd(), '01-backend-database', 'migrations'),
+    path.resolve(process.cwd(), '../01-backend-database/migrations'),
+    path.join(env.repoRoot, 'supabase', 'migrations'),
   ];
   for (const dir of candidates) {
     if (fs.existsSync(dir)) return dir;
   }
   throw new Error(
-    `Could not locate supabase/migrations directory. Checked: ${candidates.join(', ')}`
+    `Could not locate 01-backend-database/migrations directory. Checked: ${candidates.join(', ')}`
   );
 }
 
