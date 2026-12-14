@@ -1,7 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import fs from 'node:fs';
-import helmet from 'helmet';
+import helmetPkg, { type HelmetOptions } from 'helmet';
 import { env } from './config/env.js';
 import type { DbClient } from './db/client.js';
 import { isPrivateLanOrigin } from './utils/network.js';
@@ -23,12 +23,19 @@ import { createRestaurantRouter } from './routes/restaurant.routes.js';
 import { createSuperAdminRouter } from './routes/superAdmin.routes.js';
 import { createTablesRouter } from './routes/tables.routes.js';
 
+const applyHelmet = (
+  typeof helmetPkg === 'function'
+    ? helmetPkg
+    : (helmetPkg as unknown as { default: (opts?: HelmetOptions) => express.RequestHandler })
+        .default
+) as (opts?: HelmetOptions) => express.RequestHandler;
+
 export function createApp(db: DbClient): express.Express {
   const app = express();
   app.set('trust proxy', 1);
 
   app.use(
-    helmet({
+    applyHelmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
     })
   );
