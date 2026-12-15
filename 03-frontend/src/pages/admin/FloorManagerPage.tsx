@@ -185,11 +185,15 @@ export function FloorManagerPage() {
 
         <div className="flex flex-wrap gap-2">
           <Link
-            to="/qr-codes"
+            to={
+              dashboard?.restaurant.slug
+                ? `/r/${dashboard.restaurant.slug}/qr-codes`
+                : '/qr-codes'
+            }
             target="_blank"
             className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100"
           >
-            <QrCode className="h-4 w-4" /> 6-Table QR Sheet (/menu?table=1..6)
+            <QrCode className="h-4 w-4" /> Table QRs Sheet ({tablesQuery.data?.tables.length ?? 0})
           </Link>
           <button
             type="button"
@@ -435,11 +439,13 @@ export function FloorManagerPage() {
         {qrModalTable && (
           <div className="space-y-4 text-center">
             <div className="mx-auto max-w-xs rounded-3xl border-2 border-stone-900 bg-white p-6 shadow-md">
-              <img
-                src={dashboard?.restaurant.logo_url || '/demo-assets/urban-fork-logo.svg'}
-                alt="Restaurant logo"
-                className="mx-auto h-12 w-12 rounded-xl object-cover"
-              />
+              {dashboard?.restaurant.logo_url && (
+                <img
+                  src={dashboard.restaurant.logo_url}
+                  alt="Restaurant logo"
+                  className="mx-auto h-12 w-12 rounded-xl object-cover"
+                />
+              )}
               <h2 className="mt-2 text-base font-extrabold text-stone-900">
                 {dashboard?.restaurant.name}
               </h2>
@@ -523,15 +529,17 @@ export function FloorManagerPage() {
       {!qrModalTable && (
         <div className="hidden print:grid grid-cols-2 gap-6 p-4">
           {tablesQuery.data?.tables.map((t) => (
-            <div
-              key={t.id}
-              className="break-inside-avoid rounded-2xl border-2 border-stone-900 bg-white p-5 text-center"
-            >
-              <img
-                src={dashboard?.restaurant.logo_url || '/demo-assets/urban-fork-logo.svg'}
-                alt="Restaurant logo"
-                className="mx-auto h-10 w-10 rounded-lg object-cover"
-              />
+              <div
+                key={t.id}
+                className="break-inside-avoid rounded-2xl border-2 border-stone-900 bg-white p-5 text-center"
+              >
+                {dashboard?.restaurant.logo_url && (
+                  <img
+                    src={dashboard.restaurant.logo_url}
+                    alt="Restaurant logo"
+                    className="mx-auto h-10 w-10 rounded-lg object-cover"
+                  />
+                )}
               <h2 className="mt-2 text-sm font-extrabold text-stone-900">
                 {dashboard?.restaurant.name}
               </h2>

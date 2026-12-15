@@ -10,7 +10,7 @@ import type { RequestWithAuth } from '../middleware/auth.js';
 import { AppError, asyncHandler } from '../middleware/errorHandler.js';
 import { requireSuperAdmin } from '../middleware/rbac.js';
 import { writeAuditLog } from '../utils/audit.js';
-import { hashPassword } from '../utils/crypto.js';
+import { generateQrToken, hashPassword } from '../utils/crypto.js';
 
 const PLAN_PRICES: Record<SubscriptionPlanCode, { price: number; tables: number; staff: number }> = {
   TRIAL: { price: 0, tables: 10, staff: 10 },
@@ -171,11 +171,26 @@ export function createSuperAdminRouter(db: DbClient): Router {
           action: 'RESTAURANT_CREATED',
           entityType: 'restaurant',
           entityId: restaurant.id,
-          metadata: { slug: data.slug, planCode: data.planCode, assignedAdmin: assignedAdmin?.email ?? null },
+          metadata: {
+            slug: data.slug,
+            planCode: data.planCode,
+            assignedAdmin: assignedAdmin?.email ?? null,
+            initialTableCount: data.initialTableCount,
+          },
           ipAddress: req.ip,
         });
 
-        return { restaurant, assignedAdmin };
+        const tableCount = data.initialTableCount ?? 6;
+        for (let i = 1; i <= tableCount; i += 1) {
+          await tx.query(
+            `INSERT INTO restaurant_tables (
+              restaurant_id, table_number, floor_section, capacity, status, qr_token
+            ) VALUES ($1, $2, 'Main Dining', 4, 'AVAILABLE', $3)`,
+            [restaurant.id, `T${i}`, generateQrToken()]
+          );
+        }
+
+        return { restaurant, assignedAdmin, createdTableCount: tableCount };
       });
 
       res.status(201).json(created);

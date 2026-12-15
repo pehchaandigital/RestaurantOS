@@ -29,6 +29,7 @@ export const createRestaurantSchema = z.object({
   gstin: z.string().trim().max(20).optional().nullable(),
   brandingMode: z.enum(['PEHCHAAN_BRANDED', 'WHITE_LABEL']).optional().default('PEHCHAAN_BRANDED'),
   planCode: z.enum(['TRIAL', 'STARTER', 'GROWTH', 'ENTERPRISE']).optional().default('GROWTH'),
+  initialTableCount: z.number().int().min(0).max(50).optional().default(6),
   adminName: z.string().trim().min(2).max(100).optional(),
   adminEmail: z.string().trim().email().optional(),
   adminPassword: z.string().min(8).optional(),

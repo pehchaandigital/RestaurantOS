@@ -60,6 +60,7 @@ describe('End-to-End API Workflows & Security', () => {
         city: 'Mumbai',
         state: 'Maharashtra',
         planCode: 'GROWTH',
+        initialTableCount: 8,
         adminName: 'Kabir Owner',
         adminEmail: 'kabir@bombaycanteen.test',
         adminPassword: 'StrongPassword!123',
@@ -67,6 +68,21 @@ describe('End-to-End API Workflows & Security', () => {
     expect(created.status).toBe(201);
     expect(created.body.restaurant.slug).toBe('bombay-canteen-test');
     expect(created.body.assignedAdmin.email).toBe('kabir@bombaycanteen.test');
+    expect(created.body.createdTableCount).toBe(8);
+
+    // Newly onboarded restaurant immediately has 8 table-specific QRs scoped to its slug
+    const qrRes = await request(app).get('/api/public/qr-codes?slug=bombay-canteen-test');
+    expect(qrRes.status).toBe(200);
+    expect(qrRes.body.restaurant.slug).toBe('bombay-canteen-test');
+    expect(qrRes.body.cards.length).toBe(8);
+    expect(qrRes.body.cards[2].label).toBe('TABLE 3');
+    expect(qrRes.body.cards[2].relativeUrl).toContain('/r/bombay-canteen-test?table=');
+    expect(qrRes.body.cards[2].relativeUrl).toContain('&token=');
+
+    const scanRes = await request(app).get(`/api/public/restaurants${qrRes.body.cards[2].relativeUrl.replace('/r', '')}`);
+    expect(scanRes.status).toBe(200);
+    expect(scanRes.body.restaurant.slug).toBe('bombay-canteen-test');
+    expect(scanRes.body.table.display_label).toBe('Table 3');
   });
 
   it('enforces strict tenant isolation across all restaurant endpoints', async () => {

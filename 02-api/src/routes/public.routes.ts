@@ -30,25 +30,75 @@ function formatTableLabel(rawNumber: string): string {
 export function createPublicRouter(db: DbClient): Router {
   const router = Router();
 
-  // Generate 6 real scannable QR codes for /menu?table=1 .. /menu?table=6
+  // Generate real scannable per-table QR codes for any restaurant (?slug=...)
   router.get(
     '/qr-codes',
     asyncHandler(async (req, res) => {
+      const slug =
+        typeof req.query.slug === 'string' && req.query.slug.trim()
+          ? req.query.slug.trim()
+          : 'the-urban-fork';
       const base = resolveMobileQrBaseUrl(req);
 
+      const restaurant = await db.queryOne<{
+        id: string;
+        name: string;
+        slug: string;
+        logo_url: string | null;
+        status: string;
+      }>('SELECT id, name, slug, logo_url, status FROM restaurants WHERE slug = $1', [slug]);
+
+      if (!restaurant || restaurant.status !== 'ACTIVE') {
+        throw new AppError(404, 'RESTAURANT_NOT_FOUND', 'Restaurant storefront is not available');
+      }
+
+      const tablesRes = await db.query<{
+        id: string;
+        table_number: string;
+        floor_section: string;
+        capacity: number;
+        qr_token: string;
+      }>(
+        `SELECT id, table_number, floor_section, capacity, qr_token
+         FROM restaurant_tables
+         WHERE restaurant_id = $1 AND is_active = TRUE`,
+        [restaurant.id]
+      );
+
+      const sortedTables = [...tablesRes.rows].sort((a, b) =>
+        a.table_number.localeCompare(b.table_number, undefined, { numeric: true })
+      );
+
       const cards = await Promise.all(
-        [1, 2, 3, 4, 5, 6].map(async (num) => {
-          const url = `${base}/menu?table=${num}`;
+        sortedTables.map(async (t) => {
+          const cleanLabel = t.table_number.replace(/^T(\d+)$/i, '$1');
+          const relativeUrl = `/r/${encodeURIComponent(restaurant.slug)}?table=${encodeURIComponent(
+            t.id
+          )}&token=${encodeURIComponent(t.qr_token)}`;
+          const url = `${base}${relativeUrl}`;
           return {
-            tableNumber: num,
-            label: `TABLE ${num}`,
+            tableId: t.id,
+            tableNumber: t.table_number,
+            label: `TABLE ${cleanLabel}`,
+            floorSection: t.floor_section,
+            capacity: t.capacity,
+            relativeUrl,
             url,
             qrDataUrl: await generateQrDataUrl(url),
           };
         })
       );
 
-      res.json({ baseUrl: base, cards });
+      res.json({
+        restaurant: {
+          id: restaurant.id,
+          name: restaurant.name,
+          slug: restaurant.slug,
+          logo_url: restaurant.logo_url,
+        },
+        baseUrl: base,
+        cards,
+      });
     })
   );
 

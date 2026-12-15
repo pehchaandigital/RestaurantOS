@@ -105,7 +105,7 @@ export function createTablesRouter(db: DbClient): Router {
       const now = new Date();
       const requestOrigin = resolveMobileQrBaseUrl(req);
 
-      const tables = await Promise.all(
+      const tablesUnsorted = await Promise.all(
         tablesRes.rows.map(async (t) => {
           const qrUrl = buildTableMenuUrl(requestOrigin, restaurant.slug, t.id, t.qr_token);
           const elapsedSeconds = t.session_started_at
@@ -127,6 +127,12 @@ export function createTablesRouter(db: DbClient): Router {
           };
         })
       );
+
+      const tables = tablesUnsorted.sort((a, b) => {
+        const sec = a.floor_section.localeCompare(b.floor_section);
+        if (sec !== 0) return sec;
+        return a.table_number.localeCompare(b.table_number, undefined, { numeric: true });
+      });
 
       res.json({
         serverNow: now.toISOString(),
@@ -341,12 +347,15 @@ export function createTablesRouter(db: DbClient): Router {
         [restaurantId]
       );
 
+      const sortedTables = [...tables.rows].sort((a, b) =>
+        a.table_number.localeCompare(b.table_number, undefined, { numeric: true })
+      );
       const requestOrigin = resolveMobileQrBaseUrl(req);
       const zipBuf = await generateAllTablesQrZip(
         rest.name,
         rest.slug,
         requestOrigin,
-        tables.rows
+        sortedTables
       );
       res.setHeader('Content-Type', 'application/zip');
       res.setHeader('Content-Disposition', `attachment; filename="${rest.slug}-qr-codes.zip"`);

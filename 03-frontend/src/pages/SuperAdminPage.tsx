@@ -65,6 +65,7 @@ export function SuperAdminPage() {
     gstin: '',
     brandingMode: 'PEHCHAAN_BRANDED' as 'PEHCHAAN_BRANDED' | 'WHITE_LABEL',
     planCode: 'GROWTH' as 'TRIAL' | 'STARTER' | 'GROWTH' | 'ENTERPRISE',
+    initialTableCount: 6,
     adminName: '',
     adminEmail: '',
     adminPassword: 'DemoPassword!123',
@@ -398,6 +399,13 @@ export function SuperAdminPage() {
                       <td className="px-5 py-4">
                         <div className="flex flex-wrap items-center justify-end gap-2">
                           <Link
+                            to={`/r/${r.slug}/qr-codes`}
+                            target="_blank"
+                            className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100"
+                          >
+                            Table QRs <ExternalLink className="h-3 w-3" />
+                          </Link>
+                          <Link
                             to={`/admin/${r.id}`}
                             className="inline-flex items-center gap-1 rounded-lg border border-stone-300 px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100"
                           >
@@ -692,6 +700,24 @@ export function SuperAdminPage() {
                 <option value="PEHCHAAN_BRANDED">Pehchaan Branded</option>
                 <option value="WHITE_LABEL">White-Label</option>
               </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-stone-600">
+                Initial Tables (Auto Table QRs)
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={50}
+                value={newForm.initialTableCount}
+                onChange={(e) =>
+                  setNewForm({
+                    ...newForm,
+                    initialTableCount: Math.max(0, Math.min(50, Number(e.target.value) || 0)),
+                  })
+                }
+                className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+              />
             </div>
           </div>
 

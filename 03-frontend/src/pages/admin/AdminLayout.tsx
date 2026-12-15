@@ -213,14 +213,24 @@ export function AdminLayout() {
                   <CreditCard className="h-4 w-4" /> Cashier &amp; POS
                 </Link>
                 {restaurant && (
-                  <Link
-                    to={`/r/${restaurant.slug}`}
-                    target="_blank"
-                    className="flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100"
-                  >
-                    <span>Customer QR Menu</span>
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </Link>
+                  <>
+                    <Link
+                      to={`/r/${restaurant.slug}`}
+                      target="_blank"
+                      className="flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100"
+                    >
+                      <span>Customer QR Menu</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </Link>
+                    <Link
+                      to={`/r/${restaurant.slug}/qr-codes`}
+                      target="_blank"
+                      className="flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-amber-800 hover:bg-amber-50"
+                    >
+                      <span>Table QRs Sheet</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </Link>
+                  </>
                 )}
               </div>
             </div>

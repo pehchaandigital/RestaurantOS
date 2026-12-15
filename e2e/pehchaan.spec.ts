@@ -170,13 +170,17 @@ test.describe('Pehchaan Restaurant OS — Real Browser E2E Suite', () => {
       await ctx.close();
     }
 
-    // Verify 6 scannable QR codes sheet renders all 6 tables
+    // Verify 6 scannable QR codes sheet renders all 6 tables and tenant-scoped QR sheets work
     const ctx = await browser.newContext();
     const sheetPage = await ctx.newPage();
     await sheetPage.goto('http://localhost:5173/qr-codes');
     for (const tableNum of [1, 2, 3, 4, 5, 6]) {
       await expect(sheetPage.getByText(`TABLE ${tableNum}`, { exact: true })).toBeVisible();
     }
+    await sheetPage.goto('http://localhost:5173/r/saffron-spice/qr-codes');
+    await expect(sheetPage.getByText(/SAFFRON SPICE — Table QR Codes \(2\)/i)).toBeVisible();
+    await expect(sheetPage.getByText('TABLE S1', { exact: true })).toBeVisible();
+    await expect(sheetPage.getByText('TABLE S2', { exact: true })).toBeVisible();
     await ctx.close();
   });
 

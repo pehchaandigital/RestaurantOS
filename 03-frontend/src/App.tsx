@@ -64,6 +64,7 @@ export function AppRoutes() {
       <Route path="/menu/order/:orderId" element={<OrderTrackPage defaultSlug="the-urban-fork" />} />
       <Route path="/r/:slug" element={<PublicMenuPage />} />
       <Route path="/r/:slug/order/:orderId" element={<OrderTrackPage />} />
+      <Route path="/r/:slug/qr-codes" element={<QrCodesSheetPage />} />
       <Route path="/qr-codes" element={<QrCodesSheetPage />} />
 
       {/* Pehchaan Digital Super Admin */}
